@@ -54,3 +54,67 @@ def test_delete_only_named_axis_item(method):
     else:
         assert sheet.rownames == []
         assert sheet.colnames == ["a"]
+
+
+@pytest.mark.parametrize("index", [3, -1])
+def test_delete_last_row_after_column_grows(index):
+    sheet = Sheet([[10], [20]], rownames=["x", "y"], colnames=["price"])
+    sheet.set_column_at(0, [10, 20, 30, 40])
+
+    del sheet.row[index]
+
+    assert sheet.get_internal_array() == [[10], [20], [30]]
+    assert sheet.rownames == ["x", "y"]
+    assert sheet.colnames == ["price"]
+
+
+def test_select_columns_removes_unnamed_columns_too():
+    sheet = Sheet([[1, 2]], colnames=["a", "b"])
+    sheet.extend_rows([[3, 4, 5, 6]])
+
+    sheet.column.select(["a", -1])
+
+    assert sheet.get_internal_array() == [[1, ""], [3, 6]]
+    assert sheet.colnames == ["a"]
+
+
+def test_delete_columns_counts_from_the_end_of_the_data():
+    sheet = Sheet([[1, 2, 3, 4]], colnames=["a", "b"], rownames=["x"])
+
+    sheet.delete_columns(iter([-4, -1, 3, -5]))
+
+    assert sheet.get_internal_array() == [[2, 3]]
+    assert sheet.colnames == ["b"]
+    assert sheet.rownames == ["x"]
+
+
+def test_extra_names_do_not_make_negative_indices_reach_earlier_rows():
+    names = ["a", "b", "c", "d"]
+    sheet = Sheet([[1], [2]], rownames=names)
+
+    del sheet.row[-3]
+    assert sheet.get_internal_array() == [[1], [2]]
+    assert sheet.rownames == ["a", "b", "c", "d"]
+
+    del sheet.row[-1]
+    assert sheet.get_internal_array() == [[1]]
+    assert sheet.rownames == ["a", "c", "d"]
+    assert names == ["a", "b", "c", "d"]
+
+
+def test_delete_extra_column_names_by_position_and_name():
+    sheet = Sheet([[1]], colnames=["a", "b", "c", "d"])
+
+    del sheet.column[3]
+    del sheet.column["b", "c"]
+
+    assert sheet.get_internal_array() == [[1]]
+    assert sheet.colnames == ["a"]
+
+
+def test_delete_from_header_only_sheet():
+    sheet = Sheet([["a", "b"]], name_columns_by_row=0)
+
+    del sheet.column[-1]
+
+    assert sheet.colnames == ["a"]

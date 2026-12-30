@@ -21,9 +21,23 @@ from pyexcel.internal.sheets.column import Column as NamedColumn
 from pyexcel.internal.sheets.matrix import Matrix
 
 
-def _deletion_indices(indices, size):
-    # Matrix would count any remaining negative index from the end again.
-    return [i if i >= 0 else size + i for i in indices if -size <= i < size]
+def _deletion_indices(indices, size, names):
+    # Count back from the data unless only the names remain.
+    size = size or len(names)
+    # A positive position can also remove a name past the end of the data.
+    stop = max(size, len(names))
+    return [i if i >= 0 else size + i for i in indices if -size <= i < stop]
+
+
+def _remaining_names(names, indices):
+    if len(indices) == 1 and isinstance(indices[0], int):
+        remaining = list(names)
+        if indices[0] < len(remaining):
+            del remaining[indices[0]]
+        return remaining
+
+    removed = set(indices)
+    return [name for i, name in enumerate(names) if i not in removed]
 
 
 class Sheet(Matrix):
@@ -353,40 +367,26 @@ class Sheet(Matrix):
 
         :param list column_indices: a list of column indices
         """
-        ncols = (
-            len(self.__column_names)
-            if len(self.__column_names) > 0
-            else self.number_of_columns()
+        column_indices = _deletion_indices(
+            column_indices, self.number_of_columns(), self.__column_names
         )
-        column_indices = _deletion_indices(column_indices, ncols)
         Matrix.delete_columns(self, column_indices)
         if len(self.__column_names) > 0:
-            new_series = [
-                self.__column_names[i]
-                for i in range(0, len(self.__column_names))
-                if i not in column_indices
-            ]
-            self.__column_names = new_series
+            self.__column_names = _remaining_names(
+                self.__column_names, column_indices
+            )
 
     def delete_rows(self, row_indices):
         """Delete one or more rows
 
         :param list row_indices: a list of row indices
         """
-        nrows = (
-            len(self.__row_names)
-            if len(self.__row_names) > 0
-            else self.number_of_rows()
+        row_indices = _deletion_indices(
+            row_indices, self.number_of_rows(), self.__row_names
         )
-        row_indices = _deletion_indices(row_indices, nrows)
         Matrix.delete_rows(self, row_indices)
         if len(self.__row_names) > 0:
-            new_series = [
-                self.__row_names[i]
-                for i in range(0, len(self.__row_names))
-                if i not in row_indices
-            ]
-            self.__row_names = new_series
+            self.__row_names = _remaining_names(self.__row_names, row_indices)
 
     def delete_named_column_at(self, name):
         """Delete one column by name or index.
