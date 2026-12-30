@@ -4,6 +4,7 @@ releases:
 - changes:
   - action: updated
     details:
+    - Convert decimal.Decimal values when formatting as float instead of leaving them unchanged.
     - Delete and select rows and columns by data position even when the number of names differs from the number of rows or columns.
   version: unreleased
   date: tbd
@@ -12,12 +13,14 @@ releases:
     details:
     - Keep duplicate labels distinct when extending named rows or columns with a dictionary so exports retain all values.
     - Append values past the last row when set_column_at starts at a negative row index.
+    - Resolve negative indices in row and column formatting lists and skip empty selections on named sheets.
     - Keep the requested rows and columns when selecting by negative indices or an iterator.
     - Preserve all values under repeated column names in iget_records.
     - Keep rows without a name in Sheet.to_array and CSV exports.
     - Keep the requested rows and columns when selecting by negative indices or an iterator.
     - Copy the values when a row is assigned, so rows set through a slice no longer change together.
     - Reuse custom headers supplied as an iterator for every record in Sheet.to_records.
+    - Use the original header position when appending columns after transposing a sheet or selecting a header from the end.
     - Keep rows without a name in Sheet.to_array and CSV exports.
   version: 0.7.11
   date: 29.12.2026

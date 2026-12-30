@@ -1,6 +1,14 @@
 Change log
 ================================================================================
 
+unreleased - tbd
+--------------------------------------------------------------------------------
+
+**updated**
+
+#. Convert decimal.Decimal values when formatting as float instead of leaving
+   them unchanged.
+
 0.7.11 - 29.12.2026
 --------------------------------------------------------------------------------
 
@@ -10,6 +18,8 @@ Change log
    dictionary so exports retain all values.
 #. Append values past the last row when set_column_at starts at a negative row
    index.
+#. Resolve negative indices in row and column formatting lists and skip empty
+   selections on named sheets.
 #. Keep the requested rows and columns when selecting by negative indices or an
    iterator.
 #. Preserve all values under repeated column names in iget_records.
@@ -20,6 +30,8 @@ Change log
    change together.
 #. Reuse custom headers supplied as an iterator for every record in
    Sheet.to_records.
+#. Use the original header position when appending columns after transposing a
+   sheet or selecting a header from the end.
 #. Keep rows without a name in Sheet.to_array and CSV exports.
 
 0.7.10 - 28.12.2026
